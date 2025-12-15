@@ -1,0 +1,19 @@
+@startuml context
+!include <C4/C4_Context.puml>
+
+title Контекстная диаграмма "Умный дом"
+
+Person(resident, "Собственник", "Пользуется мобильным приложением")
+System_Boundary(prop, "PropDevelopment") {
+  System(mobile_app, "Мобильное приложение", "iOS/Android")
+  System(backend, "Бэкенд", "API и бизнес-логика")
+}
+System_Ext(partner, "Система партнёра 'Умный дом»'", "Домофон, шлагбаум")
+
+Rel(resident, mobile_app, "Управляет домофонами и шлагбаумами")
+BiRel(mobile_app, backend, "Отправка запросов")
+Rel(backend, partner, "Команды: открыть дверь/шлагбаум")
+Rel(partner, backend, "События: распознавание биометрии/номера авто")
+Rel(backend, mobile_app, "Уведомления о событиях")
+
+@enduml
