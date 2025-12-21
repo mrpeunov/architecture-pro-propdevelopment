@@ -1,0 +1,51 @@
+# === Deny all ingress by default ===
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: default
+spec:
+  podSelector:
+    matchExpressions:
+    - key: role
+      operator: In
+      values:
+        - back-end
+        - admin-back-end
+  policyTypes:
+  - Ingress
+---
+# === front-end -> back-end ===
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: f2b
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      role: back-end
+
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: front-end
+---
+# ===  admin-front-end -> admin-back-end ===
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-f2b
+  namespace: default
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-back-end
+
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          role: admin-front-end
+---
